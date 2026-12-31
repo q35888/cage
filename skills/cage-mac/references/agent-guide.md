@@ -43,6 +43,10 @@ test -f mac/manage.sh && test -f gateway/guard && test -x ./checkcage || exit 1
 4. 需要接入网络时，邀请用户按说明在 Mac 上自行填写外部节点文件，权限为 600。确认允许联网后再运行 `./start.command --no-open` 与 `./checkcage`。只从标准输入导入，不把真实节点写入仓库、脚本、镜像、命令行参数或桌面卷。
 5. 让用户自己在本机浏览器打开桌面。确认只有 Claude Code、Chrome 和 Shared。首次设置密钥环和授权时由用户接手，不截取账号页面。不要在用户使用期间打开第二个串流客户端。
 
+### 从 Mac 终端进入 CC
+
+参照 [用户指南](../../../docs/usage.md)。在目标项目根目录运行 `./cage --version` 检查 CLI，在线后用户可直接用 `./cage`、`./cage -c` 或 `./cage -r`。私有模式默认进入 `/config/Projects`，共享模式按已挂载的项目路径定位。未共享目录会拒绝，不能为求通过自动添加共享。不要滥用全局 `cage`，不要替用户改写 shell 配置。
+
 ## 三、解读自检
 
 - 自检第一行验证本机端口、网关命名空间、默认拒绝规则、Docker DNS 拦截和桌面权限。失败先核对实例、网关和目录，不要改成直连。

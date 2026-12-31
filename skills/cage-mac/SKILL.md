@@ -22,6 +22,7 @@ description: 在 macOS 的 Docker Desktop 上从 q35888/cage 部署、检查和�
 |---|---|---|
 | 新机安装 | 先核验仓库与目录，再运行 `./start.command --offline --no-open` | 首次构建会联网；先不接入任何节点 |
 | 启动已配置桌面 | `./start.command --no-open` | 可能接入用户私有节点。用户明确要打开网页时才去掉 `--no-open` |
+| 从 Mac 终端连接 CC | `./cage`、`./cage -c` 或 `./cage -r` | 只连已启动的目标实例；首次授权交给用户，见[用户指南](../../docs/usage.md) |
 | 自检或排查 | `./checkcage` | 只核查当前实例。联网模式会访问外部检测站 |
 | 更新 CC 与 Chrome | `./upcage` | 在宿主构建并检查下次使用的镜像，不自动替换运行中的进程 |
 | 停止或使更新生效 | 保存工作，明确允许后执行 `./stop.command`；需要重启才再执行启动命令 | 所有未保存的窗口和进程都会终止，数据卷保留 |

@@ -1,12 +1,23 @@
 # cage · Mac 个人隔离桌面
 
-[下载 Mac 安装包](https://github.com/q35888/cage/releases/download/v0.1.0/cage-Mac.zip) · [Agent 操作指南](skills/cage-mac/references/agent-guide.md) · [cage-mac 技能](skills/cage-mac/SKILL.md)
+[下载 Mac 安装包](https://github.com/q35888/cage/releases/download/v0.1.0/cage-Mac.zip) · [用户指南](docs/usage.md) · [Agent 操作指南](skills/cage-mac/references/agent-guide.md) · [cage-mac 技能](skills/cage-mac/SKILL.md)
 
 在 Mac 上用浏览器进入独立的 Linux 桌面。桌面只放 Claude Code、Chrome 和 Shared。维护命令在本目录运行，不安装 Mac 原生 Claude，不改全局终端命令。
 
 ![cage 金丝雀壁纸](desktop/assets/canary.png)
 
 **使用范围：** 个人可信设备。初次构建需要联网；未配置节点时桌面保持离线。当前 Chrome 未启用进程沙箱，不适合打开不受信的内容。安装包不包含节点、工作文件或登录状态。
+
+## 在 Mac 终端直接用 Claude Code
+
+[第一次安装和配置节点](#先打开再联网)后，启动桌面，确认 `./checkcage` 显示在线自检通过，再运行：
+
+```zsh
+cd ~/cage
+./cage
+```
+
+想直接输入 `cage`？[用户指南](docs/usage.md) 说明如何检查重名、设置别名和从项目目录启动。已配置别名后，`cage -c` 续接当前项目上次会话，`cage -r` 选择历史。它不会启动容器，也不会在 Mac 上运行本地 Claude。
 
 ## 交给 Agent
 
@@ -29,7 +40,7 @@ cd ~/cage
 ./checkcage
 ```
 
-`--offline` 禁止本次启动导入节点，不会主动断开已经联网的桌面。`--no-open` 不开浏览器。若解压工具丢了执行权限，先在项目目录运行 `chmod +x *.command upcage checkcage`。
+`--offline` 禁止本次启动导入节点，不会主动断开已经联网的桌面。`--no-open` 不开浏览器。若解压工具丢了执行权限，先在项目目录运行 `chmod +x *.command cage upcage checkcage`。
 
 ## 配置自己的节点
 
@@ -55,6 +66,7 @@ Mac 上这个文件由你保管。启动器把内容从标准输入交给网关�
 | 要做什么 | 终端命令 | 双击入口 |
 |---|---|---|
 | 启动或打开现有桌面 | `./start.command` | `start.command` |
+| 从终端直接进入 CC | `./cage` | 桌面内的 Claude Code |
 | 检查隔离和联网 | `./checkcage` | `check.command` |
 | 获取新的 CC 和 Chrome | `./upcage` | `update.command` |
 | 保存工作后停止 | `./stop.command` | `stop.command` |
