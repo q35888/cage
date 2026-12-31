@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C
+arch=$(dpkg --print-architecture)
+case "$arch" in amd64|arm64) ;; *) exit 2;; esac
+work=$(mktemp -d)
+chmod 755 "$work"
+export GNUPGHOME="$work/gnupg"; mkdir -m 700 "$GNUPGHOME"
+anthropic=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+google=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+pin_key() {
+  local name=$1 expected=$2 url=$3 actual
+  curl --fail --silent --show-error --location --proto "=https" --proto-redir "=https" --retry 4 --max-time 75 "$url" -o "$work/$name.asc"
+  actual=$(gpg --batch --show-keys --with-colons "$work/$name.asc" | awk -F: '$1=="pub"{nextkey=1} $1=="fpr" && nextkey{print $10;nextkey=0}')
+  [[ "$actual" == "$expected" ]] || { echo "Unexpected signing key: $name" >&2; exit 1; }
+  gpg --batch --dearmor -o "$work/$name.gpg" "$work/$name.asc"
+  chmod 644 "$work/$name.gpg"
+}
+# CLI 与桌面版共用厂商公钥；只添加 CLI 仓库。
+pin_key claude "$anthropic" https://downloads.claude.ai/claude-desktop/key.asc
+pin_key chrome "$google" https://dl.google.com/linux/linux_signing_key.pub
+
+# 只在构建阶段使用指定的签名软件源，禁止隐式引入其他供应商。
+printf '%s\n' 'repo_add_once="false"' 'repo_reenable_on_distupgrade="false"' >/etc/default/google-chrome
+printf '%s\n' \
+  "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie main" \
+  "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian-security trixie-security main" \
+  "deb [arch=$arch signed-by=$work/claude.gpg] https://downloads.claude.ai/claude-code/apt/stable stable main" \
+  "deb [arch=$arch signed-by=$work/chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" > "$work/cage.list"
+apt=(apt-get -o "Dir::Etc::sourcelist=$work/cage.list" -o Dir::Etc::sourceparts=- -o Acquire::Retries=4 -o Acquire::https::Timeout=75 -o Acquire::Languages=none)
+"${apt[@]}" -o APT::Update::Error-Mode=any update
+"${apt[@]}" install --no-install-recommends -y gnome-keyring libsecret-1-0 libpam-gnome-keyring dbus-x11 fonts-noto-cjk fonts-noto-color-emoji google-chrome-stable claude-code
+dpkg-query -W claude-code google-chrome-stable
+command -v claude; command -v google-chrome-stable
+if command -v claude-desktop >/dev/null; then echo "Unexpected GUI client" >&2; exit 1; fi
+[[ "$work" == /tmp/tmp.* ]] && rm -rf -- "$work"
+rm -rf /var/lib/apt/lists/*

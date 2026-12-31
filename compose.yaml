@@ -1,0 +1,88 @@
+name: cage
+services:
+  gateway:
+    build: ./gateway
+    image: ${COMPOSE_PROJECT_NAME:-cage}-gateway:local
+    hostname: cage
+    cap_add: [NET_ADMIN]
+    cap_drop: [NET_RAW]
+    devices: [/dev/net/tun:/dev/net/tun]
+    read_only: true
+    tmpfs:
+      - /run/cage:rw,noexec,nosuid,nodev,size=1m,mode=0700
+    ports:
+      - "127.0.0.1:${CAGE_PORT:-4000}:3000/tcp"
+    volumes:
+      - ./gateway/resolv.conf:/etc/resolv.conf:ro
+    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /run/cage/protected && nft list chain inet cage egress | grep -q 'policy drop'"]
+      interval: 5s
+      start_period: 2s
+      timeout: 3s
+      retries: 5
+    mem_limit: 384m
+  desktop:
+    build: ./desktop
+    image: ${COMPOSE_PROJECT_NAME:-cage}-desktop:cli
+    network_mode: service:gateway
+    depends_on:
+      gateway:
+        condition: service_healthy
+        restart: true
+    cap_drop: [NET_RAW, NET_ADMIN, SYS_ADMIN, SYS_PTRACE, SYS_TIME]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 2g
+    mem_limit: 4g
+    restart: "no"
+    environment:
+      TITLE: cage
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Los_Angeles
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+      LANGUAGE: en_US:en
+      GDK_SCALE: "2"
+      QT_SCALE_FACTOR: "2"
+      SELKIES_UI_TITLE: cage
+      SELKIES_UI_ICON: /opt/cage/assets/icon.png
+      SELKIES_UI_SHOW_LOGO: "false"
+      SELKIES_WEB_ROOT: /opt/cage/web
+      SELKIES_ALLOWED_ORIGINS: "http://127.0.0.1:${CAGE_PORT:-4000},http://localhost:${CAGE_PORT:-4000}"
+      SELKIES_COMMAND_ENABLED: "false"
+      SELKIES_ENABLE_SHARING: "false"
+      SELKIES_UI_SIDEBAR_SHOW_APPS: "false"
+      SELKIES_UI_SIDEBAR_SHOW_SHARING: "false"
+      SELKIES_UI_SIDEBAR_SHOW_GAMEPADS: "false"
+      SELKIES_CLIPBOARD_SEAMLESS: "false"
+      SELKIES_FILE_TRANSFERS: "none"
+      SELKIES_PRINTING_ENABLED: "false"
+      SELKIES_PELORUS: "false"
+      SELKIES_SESSION_SWITCH: "false"
+      SELKIES_GAMEPAD_ENABLED: "false"
+      SELKIES_WEBCAM_ENABLED: "false"
+      SELKIES_UI_SIDEBAR_SHOW_WEBCAM: "false"
+      SELKIES_UI_SIDEBAR_SHOW_FILES: "false"
+      SELKIES_ENABLE_WEBRTC: "false"
+      SELKIES_USE_CSS_SCALING: "false"
+      SELKIES_SCALING_DPI: "96"
+      SELKIES_MAC_CMD_AS_CTRL: "true"
+      SELKIES_USE_BROWSER_CURSORS: "true"
+      SELKIES_ENCODER: "h264enc,jpeg"
+      SELKIES_VIDEO_FULLCOLOR: "true"
+      SELKIES_FRAMERATE: "60,8-120"
+      SELKIES_CPU_ENCODE_THREADING: "true"
+    volumes:
+      - profile:/config
+      - ./gateway/resolv.conf:/etc/resolv.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl --noproxy '*' -fsS --max-time 3 http://127.0.0.1:3000/ >/dev/null && pgrep -x xfdesktop >/dev/null"]
+      interval: 10s
+      start_period: 25s
+      timeout: 5s
+      retries: 6
+volumes:
+  profile:
+    name: ${COMPOSE_PROJECT_NAME:-cage}_personal_config
+    external: true

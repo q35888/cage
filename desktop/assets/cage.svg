@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="tile"><rect width="512" height="512" rx="114"/></clipPath>
+    <clipPath id="bodyClip"><path d="M304 146 C322 145 337 159 342 178 C346 191 344 206 336 220 C333 227 330 232 326 238 C348 249 360 276 356 307 C352 340 323 360 283 364 C251 367 218 354 198 330 C181 309 181 282 190 258 C202 226 230 205 251 193 C264 185 270 170 276 161 C283 150 292 146 304 146 Z"/></clipPath>
+    <linearGradient id="bg" x1=".05" y1="0" x2=".95" y2="1">
+      <stop offset="0" stop-color="#3C183A"/>
+      <stop offset=".46" stop-color="#25122C"/>
+      <stop offset="1" stop-color="#130B19"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".47" r=".64">
+      <stop offset="0" stop-color="#7B304B" stop-opacity=".76"/>
+      <stop offset=".46" stop-color="#511E3A" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#1A0D20" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".48" r=".72">
+      <stop offset=".55" stop-color="#0B0712" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0B0712" stop-opacity=".62"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9D797" stop-opacity=".6"/>
+      <stop offset=".48" stop-color="#9B536B" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#EBA666" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="cGrad" x1="88" y1="74" x2="410" y2="438" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD37C"/>
+      <stop offset=".36" stop-color="#F6A654"/>
+      <stop offset=".72" stop-color="#EC7B4C"/>
+      <stop offset="1" stop-color="#D75246"/>
+    </linearGradient>
+    <linearGradient id="bodyGold" x1="338" y1="149" x2="198" y2="370" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF2B0"/>
+      <stop offset=".26" stop-color="#FFDF78"/>
+      <stop offset=".56" stop-color="#FAC151"/>
+      <stop offset=".8" stop-color="#E9933B"/>
+      <stop offset="1" stop-color="#CA6F31"/>
+    </linearGradient>
+    <radialGradient id="breastWarm" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FF934D" stop-opacity=".76"/>
+      <stop offset=".55" stop-color="#FFB55B" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FFD37C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cheekWarm" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FF8A4E" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFB35C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tailGold" x1="252" y1="318" x2="108" y2="407" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8CD65"/>
+      <stop offset=".52" stop-color="#F3A747"/>
+      <stop offset="1" stop-color="#DD7838"/>
+    </linearGradient>
+    <linearGradient id="tailCoral" x1="264" y1="345" x2="151" y2="428" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5AD4B"/>
+      <stop offset=".55" stop-color="#EF8A42"/>
+      <stop offset="1" stop-color="#D7603D"/>
+    </linearGradient>
+    <linearGradient id="wingGold" x1="303" y1="238" x2="183" y2="342" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE995"/>
+      <stop offset=".38" stop-color="#FBC556"/>
+      <stop offset=".74" stop-color="#F39A40"/>
+      <stop offset="1" stop-color="#DE7136"/>
+    </linearGradient>
+    <linearGradient id="crestGold" x1="302" y1="160" x2="238" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE58A"/>
+      <stop offset=".6" stop-color="#FBB858"/>
+      <stop offset="1" stop-color="#EF8946"/>
+    </linearGradient>
+    <linearGradient id="beakUpper" x1="336" y1="181" x2="393" y2="199" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFEBA1"/>
+      <stop offset=".58" stop-color="#FFD16A"/>
+      <stop offset="1" stop-color="#F0A244"/>
+    </linearGradient>
+    <linearGradient id="beakLower" x1="339" y1="207" x2="388" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5B554"/>
+      <stop offset=".6" stop-color="#EA9040"/>
+      <stop offset="1" stop-color="#D46A36"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0" y1="-25" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFB66F"/>
+      <stop offset=".52" stop-color="#FA8058"/>
+      <stop offset="1" stop-color="#E85850"/>
+    </linearGradient>
+    <radialGradient id="petalHeart" cx=".5" cy=".4" r=".7">
+      <stop offset="0" stop-color="#FFF4BF"/>
+      <stop offset=".6" stop-color="#FFD26B"/>
+      <stop offset="1" stop-color="#E5943D"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <rect width="512" height="512" fill="url(#vignette)"/>
+    <rect x="13" y="13" width="486" height="486" rx="102" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+    <g transform="translate(256 256) scale(1.06) translate(-256 -256)">
+      <!-- 尾羽 -->
+      <path d="M224 305 C198 318 169 342 145 363 C138 369 132 374 126 378 C134 382 150 382 168 375 C197 363 223 348 252 340 Z" fill="url(#tailGold)" stroke="#351726" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M241 344 C229 364 212 384 194 398 C183 405 172 410 159 413 C178 418 204 412 226 398 C244 388 258 371 270 346 Z" fill="url(#tailCoral)" stroke="#351726" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M239 331 C215 349 186 373 154 392" fill="none" stroke="#9D4C28" stroke-width="3" stroke-linecap="round" opacity=".36"/>
+      <path d="M253 355 C235 375 212 395 184 408" fill="none" stroke="#9D4127" stroke-width="2.8" stroke-linecap="round" opacity=".3"/>
+      <!-- 冠羽与宫花 -->
+      <path d="M300 158 C287 131 261 112 231 111 C250 122 265 138 277 163 Z" fill="url(#tailCoral)" stroke="#351726" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M305 154 C299 128 281 107 252 101 C267 116 278 136 287 160 Z" fill="url(#crestGold)" stroke="#351726" stroke-width="5" stroke-linejoin="round"/>
+      <!-- 身体与胸腹暖光 -->
+      <path d="M304 146 C322 145 337 159 342 178 C346 191 344 206 336 220 C333 227 330 232 326 238 C348 249 360 276 356 307 C352 340 323 360 283 364 C251 367 218 354 198 330 C181 309 181 282 190 258 C202 226 230 205 251 193 C264 185 270 170 276 161 C283 150 292 146 304 146 Z" fill="url(#bodyGold)" stroke="#351726" stroke-width="5" stroke-linejoin="round"/>
+      <g clip-path="url(#bodyClip)">
+        <ellipse cx="345" cy="294" rx="62" ry="84" fill="url(#breastWarm)"/>
+        <ellipse cx="328" cy="209" rx="30" ry="26" fill="url(#cheekWarm)"/>
+        <path d="M198 330 C217 346 244 356 278 359" fill="none" stroke="#B46131" stroke-width="7" stroke-linecap="round" opacity=".25"/>
+      </g>
+      <!-- 喙 -->
+      <path d="M336 201 C353 200 373 199 393 199 C379 210 363 220 342 222 C334 219 330 211 332 204 Z" fill="url(#beakLower)" stroke="#351726" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M334 175 C353 178 374 188 393 199 C372 199 352 202 335 205 Z" fill="url(#beakUpper)" stroke="#351726" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M339 202 C356 201 375 200 388 199.5" fill="none" stroke="#8D3D28" stroke-width="2.6" stroke-linecap="round" opacity=".72"/>
+      <ellipse cx="348.5" cy="188.5" rx="2.8" ry="2" fill="#9E4A27" opacity=".74" transform="rotate(16 348.5 188.5)"/>
+      <!-- 眼睛 -->
+      <circle cx="319" cy="185" r="7.4" fill="#29131D"/>
+      <circle cx="321.6" cy="182.5" r="2.6" fill="#FFF5CF"/>
+      <circle cx="316.8" cy="188.7" r="1.2" fill="#F6B65D" opacity=".8"/>
+      <!-- 折翼 -->
+      <path d="M288 238 C308 249 313 276 300 301 C280 336 235 351 184 337 C195 311 225 278 257 258 C269 250 279 243 288 238 Z" fill="url(#wingGold)" stroke="#351726" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M291 253 C302 269 297 292 280 313 C264 332 240 340 218 337" fill="none" stroke="#AA4E27" stroke-width="3.4" stroke-linecap="round" opacity=".52"/>
+      <path d="M286 270 C282 291 266 311 244 326 C234 333 224 336 213 338" fill="none" stroke="#AA4E27" stroke-width="3" stroke-linecap="round" opacity=".38"/>
+      <path d="M292 247 C301 260 301 276 294 293" fill="none" stroke="#FFF1B4" stroke-width="3.6" stroke-linecap="round" opacity=".48"/>
+      <!-- 鬓边橘花：呼应壁纸花簪 -->
+      <g transform="translate(290 157)">
+        <g fill="url(#petal)" stroke="#4A1728" stroke-width="2.8">
+          <ellipse cx="0" cy="-12.5" rx="7.2" ry="12.4" transform="rotate(-8)"/>
+          <ellipse cx="0" cy="-12.5" rx="7.2" ry="12.4" transform="rotate(64)"/>
+          <ellipse cx="0" cy="-12.5" rx="7.2" ry="12.4" transform="rotate(136)"/>
+          <ellipse cx="0" cy="-12.5" rx="7.2" ry="12.4" transform="rotate(208)"/>
+          <ellipse cx="0" cy="-12.5" rx="7.2" ry="12.4" transform="rotate(280)"/>
+        </g>
+        <circle r="6.4" fill="url(#petalHeart)" stroke="#6A2624" stroke-width="2"/>
+        <circle r="2" fill="#FFF4C4"/>
+      </g>
+      <!-- 橘金宫环：右侧留口，轮廓即小写 c；环覆于尾羽之上 -->
+      <path d="M356.95 111.82 A176 176 0 1 0 356.95 400.18" fill="none" stroke="url(#cGrad)" stroke-width="31" stroke-linecap="round"/>
+      <path d="M102.08 170.70 A176 176 0 0 1 301.55 86.0" fill="none" stroke="#FFF0C2" stroke-width="4.5" stroke-linecap="round" opacity=".42"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "ApplicationLocaleValue": "en-US",
+  "ForcedLanguages": ["en-US", "en"],
+  "SpellcheckLanguage": ["en-US"],
+  "SyncTypesListDisabled": ["preferences"],
+  "WebRtcIPHandling": "disable_non_proxied_udp",
+  "DnsOverHttpsMode": "off",
+  "NetworkPredictionOptions": 2,
+  "DefaultBrowserSettingEnabled": false,
+  "BackgroundModeEnabled": false,
+  "QuicAllowed": false,
+  "BrowserGuestModeEnabled": false
+}

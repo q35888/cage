@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!install-packages
+!assets/
+assets/**
+!assets/canary.png
+!assets/favicon.ico
+!assets/icon.png
+!assets/icon-512.png
+!assets/cage.svg
+!desktop-init
+!session-init
+!launch
+!client.js
+!managed.json
+!gtk.css

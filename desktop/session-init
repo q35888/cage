@@ -1,0 +1,31 @@
+#!/bin/bash
+set -u
+cd "$HOME"
+for _ in {1..24}; do
+  if pgrep -x xfdesktop >/dev/null && xrandr --listmonitors 2>/dev/null | grep -q '^ *0:'; then break; fi
+  sleep 0.5
+done
+# 只信任随镜像生成的两个快捷方式。
+for f in google-chrome cage-code; do
+  path="$HOME/Desktop/$f.desktop"
+  cmp -s "$path" "$HOME/.local/share/applications/$f.desktop" || continue
+  sum=$(sha256sum "$path")
+  gio set -t string "$path" metadata::xfce-exe-checksum "${sum%% *}" 2>/dev/null || true
+done
+prop() {
+  xfconf-query -c xfce4-desktop -p "$1" -s "$3" 2>/dev/null || xfconf-query -c xfce4-desktop -p "$1" -n -t "$2" -s "$3"
+}
+prop /backdrop/single-workspace-mode bool true
+prop /backdrop/single-workspace-number int 0
+prop /desktop-icons/file-icons/show-filesystem bool false
+prop /desktop-icons/file-icons/show-trash bool false
+prop /desktop-icons/file-icons/show-home bool false
+prop /desktop-icons/icon-size uint 42
+prop /desktop-icons/use-custom-font-size bool true
+prop /desktop-icons/font-size double 10
+while IFS= read -r monitor; do
+  group="/backdrop/screen0/monitor${monitor}/workspace0"
+  prop "$group/image-style" int 5
+  prop "$group/last-image" string /opt/cage/assets/canary.png
+done < <(xrandr --listmonitors | awk 'NR > 1 {print $NF}')
+xfdesktop --reload >/dev/null 2>&1 || true

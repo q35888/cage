@@ -1,0 +1,52 @@
+#!/bin/sh
+set -eu
+umask 077
+ulimit -c 0
+cd /run/cage
+
+# 默认断网。即使隧道消失，桌面也只能回应进来的本机串流连接。
+nft -f - <<'RULES'
+add table inet cage
+delete table inet cage
+table inet cage {
+  set peer { type ipv4_addr . inet_service; }
+  chain dns {
+    type filter hook output priority raw; policy accept;
+    ip daddr 127.0.0.11 counter drop
+  }
+  chain egress {
+    type filter hook output priority filter; policy drop;
+    oifname "lo" accept
+    oifname "tun0" accept
+    ct direction reply tcp sport 3000 accept
+    meta skuid 0 ip daddr . tcp dport @peer accept
+    counter drop
+  }
+  chain ingress {
+    type filter hook input priority filter; policy drop;
+    iifname { "lo", "tun0" } accept
+    ct state established,related accept
+    tcp dport 3000 accept
+  }
+}
+RULES
+touch protected
+trap 'exit 0' TERM INT
+while :; do
+  if [ -f ready ]; then
+    # 入口校验成功才放行节点，配置在进程读取后即解除文件名。
+    addr=$(jq -r ".outbounds[0].server" ready)
+    port=$(jq -r ".outbounds[0].server_port" ready)
+    exec 3<ready
+    rm -f /run/cage/ready
+    nft add element inet cage peer "{ $addr . $port }"
+    sing-box run -c stdin <&3 >/dev/null 2>&1 &
+    pid=$!; exec 3<&-
+    trap 'kill -TERM "$pid" 2>/dev/null || true; wait "$pid" || true; exit 0' TERM INT
+    wait "$pid" || true
+    nft flush set inet cage peer
+    echo "cage: tunnel stopped, outbound blocked"
+    trap 'exit 0' TERM INT
+  fi
+  sleep 1 & wait $!
+done

@@ -1,0 +1,29 @@
+# 只有明确需要和 Mac 共用文件时才叠加；缺目录时立即报错。
+services:
+  desktop:
+    volumes:
+      - type: bind
+        source: "${HOME:?}/Desktop"
+        target: /workspace/Desktop
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/Downloads"
+        target: /workspace/Downloads
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/code"
+        target: /workspace/code
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/Desktop/Shared"
+        target: /workspace/shared
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/.local/share/agent-skills"
+        target: /skills
+        bind:
+          create_host_path: false

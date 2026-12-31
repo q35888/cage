@@ -1,0 +1,13 @@
+.DS_Store
+AGENTS.md
+.env*
+*.local
+*.key
+*.pem
+**/node.json
+**/upstream.json
+*.log
+.local/
+*.zip
+*.tar*
+!*.example

@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+cd /run/cage
+umask 077
+ulimit -c 0
+[ -f protected ] && [ ! -f ready ] && ! pgrep -x sing-box >/dev/null || { echo "网关未就绪或已连接" >&2; exit 1; }
+mkdir writer || exit 1
+trap 'rm -f /run/cage/writer/input; rmdir /run/cage/writer' EXIT
+# 只导入一个节点，不接受输入中的本地路由、监听器、日志选项或其他出站。
+jq -ecs --slurpfile policy /opt/cage/policy.json '
+  select(length==1) | .[0] | (if has("outbounds") then [.outbounds[] | select(.type=="vless")] | select(length==1) | .[0] else . end) as $n |
+  $n | select(.type=="vless" and .tls.enabled==true and .tls.reality.enabled==true) |
+  select(.server | type=="string" and test("^[0-9]{1,3}([.][0-9]{1,3}){3}$")) |
+  select(.server_port | type=="number" and floor==. and .>0 and .<65536) |
+  select([.uuid,.tls.server_name,.tls.reality.public_key,.tls.reality.short_id,.tls.utls.fingerprint] | all(type=="string" and length>0)) |
+  {type:"vless",tag:"uplink",server,server_port,uuid,flow:"xtls-rprx-vision",
+    tls:{enabled:true,server_name:.tls.server_name,
+         reality:{enabled:true,public_key:.tls.reality.public_key,short_id:.tls.reality.short_id},
+         utls:{enabled:true,fingerprint:.tls.utls.fingerprint}}} as $up |
+  $policy[0] | .outbounds=[$up] | .inbounds[0].route_exclude_address += [($up.server + "/32")]
+' >writer/input 2>/dev/null || { echo "节点参数不完整，保持离线" >&2; exit 1; }
+sing-box check -c stdin <writer/input >/dev/null 2>&1 || { echo "节点配置校验失败，保持离线" >&2; exit 1; }
+mv /run/cage/writer/input /run/cage/ready
+for i in $(seq 1 15); do
+  if ip link show tun0 >/dev/null 2>&1 && pgrep -x sing-box >/dev/null; then echo "cage: tunnel ready"; exit 0; fi
+  sleep 1
+done
+echo "隧道未就绪，禁止直连" >&2; exit 1

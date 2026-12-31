@@ -1,0 +1,83 @@
+#!/bin/bash
+set -euo pipefail
+export HOME=/config
+umask 022
+
+# 不在镜像、其他桌面实例和宿主之间复用 machine-id。
+idfile=/config/.cage-machine
+if [[ ! -e "$idfile" ]]; then dbus-uuidgen > "$idfile"; fi
+[[ -f "$idfile" && ! -L "$idfile" ]] && grep -qxE "[0-9a-f]{32}" "$idfile" || exit 1
+install -m 444 "$idfile" /etc/machine-id
+
+# 所有用户文件均由桌面普通用户生成；绝不递归更改 Mac 挂载目录权限。
+s6-setuidgid abc /bin/bash -se <<'USER'
+cd "$HOME"
+cfg=.config/xfce4/xfconf/xfce-perchannel-xml
+app=.local/share/applications
+mkdir -p "$cfg" "$app" Desktop .config/autostart .config/gtk-3.0 .config/xfce4 .local/share/xfce4/helpers Projects Shared
+if [[ ! -f $cfg/xfce4-panel.xml ]]; then
+  cp -n /defaults/xfce/*.xml "$cfg/"
+  /usr/bin/python3 - "$cfg" <<'PY'
+import sys, pathlib, xml.etree.ElementTree as ET
+base=pathlib.Path(sys.argv[1])
+def set_props(file, values):
+    path=base/(file+".xml")
+    doc=ET.parse(path)
+    for prop,(kind,value) in values.items():
+        el=doc.find(f".//property[@name='{prop}']")
+        if el is not None: el.attrib.update(type=kind,value=value)
+    doc.write(path, encoding="utf-8", xml_declaration=True)
+set_props("xsettings", {"WindowScalingFactor":("int","2"),"DPI":("int","96"),"CursorThemeSize":("int","48")})
+set_props("xfwm4", {"theme":("string","Default-xhdpi")})
+panel=base/"xfce4-panel.xml"
+doc=ET.parse(panel)
+menu=doc.find(".//property[@name='plugin-1']")
+for k,kind,v in [("button-title","string","cage"),("show-button-title","bool","true"),("button-icon","string","/opt/cage/assets/icon.png")]:
+    ET.SubElement(menu,"property",name=k,type=kind,value=v)
+doc.find(".//property[@name='size']").set("value","30")
+doc.find(".//property[@name='icon-size']").set("value","19")
+doc.write(panel,encoding="utf-8",xml_declaration=True)
+PY
+fi
+if [[ ! -e .config/gtk-3.0/gtk.css ]]; then cp /opt/cage/gtk.css .config/gtk-3.0/gtk.css; fi
+if mountpoint -q /workspace/shared; then shared=/workspace/shared; else shared=$HOME/Shared; fi
+[[ -e Desktop/Shared || -L Desktop/Shared ]] || ln -s "$shared" Desktop/Shared
+if [[ -L Desktop/Shared ]]; then
+  case $(readlink Desktop/Shared) in /workspace/shared|/config/Shared) ln -sfn "$shared" Desktop/Shared;; esac
+fi
+sed -e 's|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/local/bin/cage-browser|' -e 's/^Name=Google Chrome$/Name=Chrome/' /usr/share/applications/google-chrome.desktop > "$app/google-chrome.desktop"
+# 仅清理由本项目预览版生成且完全一致的旧快捷方式，保留用户资料。
+old=com.anthropic.Claude.desktop
+if [[ -f "$app/$old" ]] && grep -q "^Exec=/usr/local/bin/cage-desktop " "$app/$old"; then
+  if cmp -s "$app/$old" "Desktop/$old"; then rm -f -- "$HOME/Desktop/$old"; fi
+  rm -f -- "$HOME/$app/$old"
+  if [[ -f .config/mimeapps.list ]]; then
+    sed -i '\|^x-scheme-handler/claude=com\.anthropic\.Claude\.desktop$|d' .config/mimeapps.list
+  fi
+fi
+cat > "$app/cage-code.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Exec=xfce4-terminal --title="Claude Code" --disable-server --execute /opt/cage/launch code
+Icon=utilities-terminal
+Categories=Development;
+Terminal=false
+DESKTOP
+for name in google-chrome cage-code; do
+  install -m 755 "$app/$name.desktop" "Desktop/$name.desktop"
+done
+cat > .config/autostart/cage.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=cage
+Exec=/opt/cage/session-init
+OnlyShowIn=XFCE;
+DESKTOP
+sed 's|^X-XFCE-Binaries=.*|X-XFCE-Binaries=cage-browser;|' /usr/share/xfce4/helpers/google-chrome.desktop > .local/share/xfce4/helpers/cage-browser.desktop
+printf '%s\n' 'WebBrowser=cage-browser' 'TerminalEmulator=xfce4-terminal' > .config/xfce4/helpers.rc
+if [[ ! -s .config/mimeapps.list ]]; then
+  printf '%s\n' '[Default Applications]' 'text/html=google-chrome.desktop' 'x-scheme-handler/http=google-chrome.desktop' 'x-scheme-handler/https=google-chrome.desktop' > .config/mimeapps.list
+fi
+USER
+echo "[cage] desktop ready"

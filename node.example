@@ -1,0 +1,16 @@
+{
+  "type": "vless",
+  "server": "YOUR_SERVER_IPV4",
+  "server_port": 8443,
+  "uuid": "YOUR_UUID",
+  "tls": {
+    "enabled": true,
+    "server_name": "YOUR_TLS_SERVER_NAME",
+    "utls": {"enabled": true, "fingerprint": "chrome"},
+    "reality": {
+      "enabled": true,
+      "public_key": "YOUR_SERVER_PUBLIC_KEY",
+      "short_id": "YOUR_SHORT_ID"
+    }
+  }
+}

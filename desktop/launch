@@ -1,0 +1,27 @@
+#!/bin/bash
+set -eu
+[[ $EUID != 0 ]] || exit 1
+case "${0##*/}" in
+  cage-browser)
+    # 本机 Docker Desktop 禁止用户命名空间，浏览器仅以非特权来宾运行。
+    exec /usr/bin/google-chrome-stable --no-sandbox --lang=en-US --force-device-scale-factor=2 \
+      --force-webrtc-ip-handling-policy=disable_non_proxied_udp --password-store=gnome-libsecret \
+      --no-first-run --no-default-browser-check "$@" ;;
+  launch)
+    [[ ${1:-} == code ]] || exit 2
+    if mountpoint -q /workspace/code; then cd /workspace/code; else cd "$HOME/Projects"; fi
+    if [[ ! -d /sys/class/net/tun0 ]]; then
+      echo "cage 当前离线。请在 Mac 上配置节点，再打开 start.command。"
+      rc=1
+    elif /usr/bin/claude; then
+      exit 0
+    else
+      rc=$?
+      [[ $rc -ne 130 ]] || exit "$rc"
+      printf "\nClaude Code 已退出，状态码 %s。\n" "$rc"
+    fi
+    echo "网络自检：在 Mac 的 cage 目录运行 ./checkcage"
+    if [[ -t 0 ]]; then read -r -p "按回车关闭…" _ || :; fi
+    exit "$rc" ;;
+  *) exit 2 ;;
+esac

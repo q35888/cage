@@ -1,0 +1,5 @@
+.xfce4-panel { background-color: #211821; color: #f5e9d8; }
+.xfce4-panel button { color: #f5e9d8; border-radius: 5px; }
+.xfce4-panel button:hover { background-color: #49313c; }
+.xfce4-panel #applicationsmenu-button { padding: 0 9px; color: #ffcf82; font-weight: 700; }
+.xfce4-panel #applicationsmenu-button label { padding-left: 5px; }
